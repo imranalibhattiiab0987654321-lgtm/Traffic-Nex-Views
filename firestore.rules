@@ -1,0 +1,213 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerUser() {
+      return isSignedIn() && request.auth.token.email == 'imranaliking1126@gmail.com';
+    }
+
+    function isSelf(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserPublic(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoUrl', 'role', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && (!data.keys().hasAny(['photoUrl']) || (data.photoUrl is string && data.photoUrl.size() <= 512))
+        && data.role is string && data.role in ['analyst', 'admin', 'owner']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'emailVerified', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'emailVerified', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.emailVerified is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspace(data, workspaceId) {
+      return data.keys().hasAll(['ownerId', 'siteId', 'concurrentTabs', 'dwellMinSec', 'dwellMaxSec', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'siteId', 'concurrentTabs', 'dwellMinSec', 'dwellMaxSec',
+          'safeClickMode', 'nextStepMode', 'focusCountries', 'proxyEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.siteId is string && data.siteId.size() >= 3 && data.siteId.size() <= 128 && isValidId(data.siteId)
+        && workspaceId == data.ownerId
+        && data.concurrentTabs is int && data.concurrentTabs >= 1 && data.concurrentTabs <= 2000
+        && data.dwellMinSec is int && data.dwellMinSec >= 5 && data.dwellMinSec <= 3600
+        && data.dwellMaxSec is int && data.dwellMaxSec >= data.dwellMinSec && data.dwellMaxSec <= 3600
+        && (!data.keys().hasAny(['safeClickMode']) || (data.safeClickMode is string && data.safeClickMode in ['articles_and_images', 'images_zoom_only', 'articles_only', 'off']))
+        && (!data.keys().hasAny(['nextStepMode']) || (data.nextStepMode is string && data.nextStepMode in ['auto_fill_or_rotate', 'fill_only', 'rotate_immediately']))
+        && (!data.keys().hasAny(['focusCountries']) || (data.focusCountries is list && data.focusCountries.size() <= 20 && (data.focusCountries.size() == 0 || data.focusCountries[0] is string)))
+        && (!data.keys().hasAny(['proxyEnabled']) || data.proxyEnabled is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTargetUrl(data) {
+      return data.keys().hasAll(['ownerId', 'url', 'type', 'label', 'enabled', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'url', 'type', 'label', 'minDwellSec', 'maxDwellSec', 'enabled', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 512 && data.url.matches('^https?://.*')
+        && data.type is string && data.type in ['website', 'direct_link', 'video_link']
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && (!data.keys().hasAny(['minDwellSec']) || (data.minDwellSec is int && data.minDwellSec >= 5 && data.minDwellSec <= 3600))
+        && (!data.keys().hasAny(['maxDwellSec']) || (data.maxDwellSec is int && data.maxDwellSec >= 5 && data.maxDwellSec <= 3600))
+        && data.enabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdPlacement(data, slotId) {
+      return data.keys().hasAll(['slotId', 'name', 'format', 'enabled', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['slotId', 'name', 'format', 'enabled', 'adUrl', 'scriptHtml', 'buttonLabel', 'updatedBy', 'updatedAt'])
+        && data.slotId is string && data.slotId == slotId && isValidId(data.slotId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.format is string && data.format in ['banner', 'sidebar', 'native', 'button_cta', 'script_bar']
+        && data.enabled is bool
+        && (!data.keys().hasAny(['adUrl']) || (data.adUrl is string && data.adUrl.size() <= 1024))
+        && (!data.keys().hasAny(['scriptHtml']) || (data.scriptHtml is string && data.scriptHtml.size() <= 4096))
+        && (!data.keys().hasAny(['buttonLabel']) || (data.buttonLabel is string && data.buttonLabel.size() <= 80))
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    // Startup connection check path
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // Public User Profiles
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isSelf(userId) || isOwnerUser());
+      allow list: if isOwnerUser();
+      allow create: if isValidId(userId)
+        && isSelf(userId)
+        && isValidUserPublic(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().role == 'analyst' || (isOwnerUser() && incoming().role == 'owner'));
+      allow update: if isValidId(userId)
+        && isSelf(userId)
+        && isValidUserPublic(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt']);
+      allow delete: if false;
+
+      // Isolated PII Subcollection (email strictly private)
+      match /private/{infoId} {
+        allow get: if isValidId(userId) && isValidId(infoId) && (isSelf(userId) || isOwnerUser());
+        allow list: if false;
+        allow create: if isValidId(userId) && isValidId(infoId)
+          && isSelf(userId)
+          && isValidUserPrivate(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(infoId)
+          && isSelf(userId)
+          && isValidUserPrivate(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'emailVerified', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    // Per-User Isolated Workspaces
+    match /workspaces/{workspaceId} {
+      allow get: if isValidId(workspaceId) && (isSelf(workspaceId) || isOwnerUser());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(workspaceId)
+        && isSelf(workspaceId)
+        && isValidWorkspace(incoming(), workspaceId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(workspaceId)
+        && isSelf(workspaceId)
+        && isValidWorkspace(incoming(), workspaceId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().siteId == existing().siteId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'concurrentTabs', 'dwellMinSec', 'dwellMaxSec',
+          'safeClickMode', 'nextStepMode', 'focusCountries', 'proxyEnabled', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      // Master Gate on Workspace Target URLs
+      match /urls/{urlId} {
+        allow get: if isValidId(workspaceId) && isValidId(urlId)
+          && isSignedIn()
+          && get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid;
+        allow list: if isSignedIn()
+          && resource.data.ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid;
+        allow create: if isValidId(workspaceId) && isValidId(urlId)
+          && isSignedIn()
+          && isValidTargetUrl(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/workspaces/$(workspaceId))
+          && get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid;
+        allow update: if isValidId(workspaceId) && isValidId(urlId)
+          && isSignedIn()
+          && isValidTargetUrl(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'url', 'type', 'label', 'minDwellSec', 'maxDwellSec', 'enabled', 'updatedAt'
+          ]);
+        allow delete: if isValidId(workspaceId) && isValidId(urlId)
+          && isSignedIn()
+          && get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    // Owner-Only Publisher Ad Placements (Readable ONLY when enabled or by verified Owner)
+    match /adPlacements/{slotId} {
+      allow get: if isValidId(slotId) && (isOwnerUser() || resource.data.enabled == true);
+      allow list: if isOwnerUser() || resource.data.enabled == true;
+      allow create, update: if isValidId(slotId)
+        && isOwnerUser()
+        && isValidAdPlacement(incoming(), slotId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(slotId) && isOwnerUser();
+    }
+  }
+}

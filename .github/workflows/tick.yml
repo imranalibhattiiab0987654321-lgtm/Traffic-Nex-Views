@@ -1,0 +1,26 @@
+name: Internal Tick Scheduler
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger /api/internal/tick with HMAC signature
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          INTERNAL_HMAC_SECRET: ${{ secrets.INTERNAL_HMAC_SECRET }}
+        run: |
+          TS=$(date +%s)
+          NONCE=$(openssl rand -hex 16)
+          BODY='{"source":"github-tick"}'
+          SIG=$(printf "%s.%s" "$TS" "$BODY" | openssl dgst -sha256 -hmac "$INTERNAL_HMAC_SECRET" | awk '{print $2}')
+          curl -fsS -X POST "$APP_URL/api/internal/tick" \
+            -H "Content-Type: application/json" \
+            -H "x-tn-timestamp: $TS" \
+            -H "x-tn-nonce: $NONCE" \
+            -H "x-tn-signature: $SIG" \
+            -d "$BODY"

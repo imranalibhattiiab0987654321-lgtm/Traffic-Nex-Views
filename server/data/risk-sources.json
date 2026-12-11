@@ -1,0 +1,13 @@
+{
+  "riskSources": [
+    { "domain": "9hits.com", "severity": "high", "reason": "Automated traffic exchange network" },
+    { "domain": "10khits.com", "severity": "high", "reason": "Automated traffic exchange network" },
+    { "domain": "otohits.net", "severity": "high", "reason": "Automated surf exchange" },
+    { "domain": "easyhits4u.com", "severity": "high", "reason": "Manual/semi-automated traffic exchange" },
+    { "domain": "trafficadbar.com", "severity": "high", "reason": "Traffic exchange / click ring" },
+    { "domain": "leadsleap.com", "severity": "medium", "reason": "Rotator / traffic co-op network" },
+    { "domain": "semalt.com", "severity": "medium", "reason": "Known referrer spam pattern" },
+    { "domain": "buttons-for-website.com", "severity": "medium", "reason": "Known referrer spam pattern" },
+    { "domain": "darodar.com", "severity": "medium", "reason": "Known referrer spam pattern" }
+  ]
+}

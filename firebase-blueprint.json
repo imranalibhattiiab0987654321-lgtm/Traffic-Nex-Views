@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public display identity for a TrafficNex workspace operator",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "role": {
+          "type": "string",
+          "enum": ["analyst", "admin", "owner"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record containing user Gmail address and verification status",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "emailVerified": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "emailVerified", "createdAt", "updatedAt"]
+    },
+    "WorkspaceConfig": {
+      "title": "WorkspaceConfig",
+      "description": "Per-user isolated runner and workspace preferences",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "concurrentTabs": {
+          "type": "integer"
+        },
+        "dwellMinSec": {
+          "type": "integer"
+        },
+        "dwellMaxSec": {
+          "type": "integer"
+        },
+        "safeClickMode": {
+          "type": "string",
+          "enum": ["articles_and_images", "images_zoom_only", "articles_only", "off"]
+        },
+        "nextStepMode": {
+          "type": "string",
+          "enum": ["auto_fill_or_rotate", "fill_only", "rotate_immediately"]
+        },
+        "focusCountries": {
+          "type": "array"
+        },
+        "proxyEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "siteId", "concurrentTabs", "dwellMinSec", "dwellMaxSec", "createdAt", "updatedAt"]
+    },
+    "TargetUrlDoc": {
+      "title": "TargetUrlDoc",
+      "description": "User-submitted target website, video, or direct link inside their workspace",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 512
+        },
+        "type": {
+          "type": "string",
+          "enum": ["website", "direct_link", "video_link"]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "minDwellSec": {
+          "type": "integer"
+        },
+        "maxDwellSec": {
+          "type": "integer"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "url", "type", "label", "enabled", "createdAt", "updatedAt"]
+    },
+    "AdPlacementDoc": {
+      "title": "AdPlacementDoc",
+      "description": "Owner-only publisher monetization ad placement slot (Adsterra / Safe Direct Link / Banner)",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "format": {
+          "type": "string",
+          "enum": ["banner", "sidebar", "native", "button_cta", "script_bar"]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "adUrl": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "scriptHtml": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "buttonLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slotId", "name", "format", "enabled", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserPublicProfile"
+      },
+      "description": "Public profile metadata per authenticated user"
+    },
+    "/users/{userId}/private/{infoId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateInfo"
+      },
+      "description": "Strictly isolated user PII (email, verification status)"
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": {
+        "$ref": "#/entities/WorkspaceConfig"
+      },
+      "description": "Isolated per-user TrafficNex runner and site preferences"
+    },
+    "/workspaces/{workspaceId}/urls/{urlId}": {
+      "schema": {
+        "$ref": "#/entities/TargetUrlDoc"
+      },
+      "description": "Per-user Website, Direct Link, and Video target URLs"
+    },
+    "/adPlacements/{slotId}": {
+      "schema": {
+        "$ref": "#/entities/AdPlacementDoc"
+      },
+      "description": "Owner-only publisher ad placement slots displayed on the TrafficNex web UI"
+    }
+  }
+}

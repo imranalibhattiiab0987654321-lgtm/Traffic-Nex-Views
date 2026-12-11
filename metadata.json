@@ -1,0 +1,6 @@
+{
+  "name": "TrafficNex",
+  "description": "Traffic intelligence, verified safe proxy network, multi-device fingerprint matrix, cryptographic audit security, and Gemini AI operations suite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

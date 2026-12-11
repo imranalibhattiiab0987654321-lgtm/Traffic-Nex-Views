@@ -1,0 +1,11 @@
+{
+  "allowlist": [
+    "Googlebot",
+    "Bingbot",
+    "DuckDuckBot",
+    "Applebot",
+    "Slackbot",
+    "Twitterbot",
+    "LinkedInBot"
+  ]
+}

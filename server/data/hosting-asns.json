@@ -1,0 +1,19 @@
+{
+  "hostingAsns": [
+    { "asn": 16509, "org": "Amazon.com, Inc. (AWS)", "category": "cloud" },
+    { "asn": 14618, "org": "Amazon.com, Inc. (AWS US-East)", "category": "cloud" },
+    { "asn": 15169, "org": "Google LLC (GCP)", "category": "cloud" },
+    { "asn": 396982, "org": "Google Cloud", "category": "cloud" },
+    { "asn": 8075, "org": "Microsoft Corporation (Azure)", "category": "cloud" },
+    { "asn": 14061, "org": "DigitalOcean, LLC", "category": "vps" },
+    { "asn": 24940, "org": "Hetzner Online GmbH", "category": "vps" },
+    { "asn": 16276, "org": "OVH SAS", "category": "vps" },
+    { "asn": 20473, "org": "The Constant Company (Vultr)", "category": "vps" },
+    { "asn": 63949, "org": "Akamai / Linode", "category": "vps" },
+    { "asn": 13335, "org": "Cloudflare, Inc.", "category": "cdn" },
+    { "asn": 54113, "org": "Fastly, Inc.", "category": "cdn" },
+    { "asn": 9009, "org": "M247 Europe SRL", "category": "datacenter" },
+    { "asn": 60068, "org": "Datacamp Limited", "category": "datacenter" },
+    { "asn": 212238, "org": "Datacamp / CDN77", "category": "datacenter" }
+  ]
+}
